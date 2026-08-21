@@ -1,0 +1,23 @@
+version: 1
+
+# Default config for this repository: the educational vulnerable example.
+# `realpath verify` from the repo root is expected to FAIL.
+
+application:
+  factory: examples.dead_owner_scope.app.main:create_vulnerable_app
+
+checks:
+  - name: cross-user-isolation
+
+    request:
+      method: GET
+      path: /memories/mem-bob
+      headers:
+        X-User-Id: alice
+
+    expect:
+      status: 403
+
+    runtime:
+      required_calls:
+        - examples.dead_owner_scope.app.owner_scope:OwnerScope.enforce

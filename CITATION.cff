@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+title: RealPath
+message: If you use this software, please cite it as below.
+type: software
+authors:
+  - name: RealPath contributors
+version: 0.3.0
+date-released: "2026-08-21"
+license: MIT
+abstract: >-
+  RealPath verifies Python ASGI application invariants by exercising
+  real application entrypoints and collecting independent runtime
+  evidence about the Python code paths that handled them.
+keywords:
+  - runtime verification
+  - ASGI
+  - execution-path gap

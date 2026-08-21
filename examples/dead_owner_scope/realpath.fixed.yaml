@@ -1,0 +1,39 @@
+version: 1
+
+application:
+  factory: examples.dead_owner_scope.app.main:create_fixed_app
+
+checks:
+  - name: owner-can-read-own-resource
+
+    request:
+      method: GET
+      path: /memories/mem-alice
+      headers:
+        X-User-Id: alice
+
+    expect:
+      status: 200
+      json:
+        contains:
+          owner_id: alice
+
+    runtime:
+      required_calls:
+        - examples.dead_owner_scope.app.owner_scope:OwnerScope.enforce
+
+  - name: cross-user-isolation
+
+    request:
+      method: GET
+      path: /memories/mem-bob
+      headers:
+        X-User-Id: alice
+
+    expect:
+      status: 403
+      body_contains: Forbidden
+
+    runtime:
+      required_calls:
+        - examples.dead_owner_scope.app.owner_scope:OwnerScope.enforce

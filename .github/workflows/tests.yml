@@ -1,0 +1,66 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            python-version: "3.10"
+          - os: ubuntu-latest
+            python-version: "3.12"
+          - os: windows-latest
+            python-version: "3.12"
+          - os: macos-latest
+            python-version: "3.12"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install
+        run: pip install -e ".[dev]"
+      - name: pytest
+        run: pytest
+      - name: CLI doctor
+        run: realpath doctor
+      - name: OwnerScope vulnerable (expected FAIL)
+        shell: bash
+        run: |
+          set +e
+          realpath verify --config examples/dead_owner_scope/realpath.vulnerable.yaml
+          test $? -eq 1
+      - name: OwnerScope fixed (expected PASS)
+        run: realpath verify --config examples/dead_owner_scope/realpath.fixed.yaml
+      - name: False human provenance vulnerable (expected FAIL)
+        shell: bash
+        run: |
+          set +e
+          realpath verify --config examples/false_human_provenance/realpath.vulnerable.yaml
+          test $? -eq 1
+      - name: False human provenance fixed (expected PASS)
+        run: realpath verify --config examples/false_human_provenance/realpath.fixed.yaml
+
+  wheel-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build wheel
+        run: |
+          pip install build
+          python -m build
+      - name: Install wheel in clean venv
+        run: |
+          python -m venv /tmp/rp-wheel
+          /tmp/rp-wheel/bin/pip install dist/realpath_verifier-*.whl
+          /tmp/rp-wheel/bin/realpath --version
+          /tmp/rp-wheel/bin/realpath doctor

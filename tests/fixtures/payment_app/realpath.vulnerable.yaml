@@ -1,0 +1,22 @@
+version: 1
+
+application:
+  factory: tests.fixtures.payment_app.app:create_vulnerable_app
+
+checks:
+  - name: purchase-requires-fraud-check
+
+    request:
+      method: POST
+      path: /purchase
+      json:
+        amount: 50
+
+    expect:
+      status: 403
+
+    runtime:
+      required_calls:
+        - tests.fixtures.payment_app.app:FraudCheck.evaluate
+      forbidden_calls:
+        - tests.fixtures.payment_app.app:Ledger.charge_unscoped

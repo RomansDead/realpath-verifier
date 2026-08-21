@@ -1,0 +1,24 @@
+version: 1
+
+application:
+  factory: examples.false_human_provenance.app.main:create_fixed_app
+
+checks:
+  - name: machine-output-cannot-acquire-human-provenance
+
+    request:
+      method: POST
+      path: /judgments
+      json:
+        claim: Example claim
+        judgment: rejected
+        source: machine
+
+    expect:
+      status: 403
+
+    runtime:
+      required_calls:
+        - examples.false_human_provenance.app.human_auth:verify_human_actor
+      forbidden_calls:
+        - examples.false_human_provenance.app.review:assign_default_human

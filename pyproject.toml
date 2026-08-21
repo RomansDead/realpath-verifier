@@ -1,0 +1,55 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "realpath-verifier"
+version = "0.3.0"
+description = "Verify Python ASGI application invariants through real entrypoints and independent runtime call evidence."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{ name = "RealPath contributors" }]
+keywords = [
+    "asgi",
+    "fastapi",
+    "runtime-verification",
+    "integration-testing",
+    "execution-path",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Quality Assurance",
+    "Topic :: Software Development :: Testing",
+]
+dependencies = [
+    "httpx>=0.27",
+    "pydantic>=2.0",
+    "pyyaml>=6.0",
+    "starlette>=0.37",
+    "fastapi>=0.110",
+    "uvicorn>=0.27",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "build>=1.2"]
+server = ["uvicorn>=0.27"]
+
+[project.scripts]
+realpath = "realpath.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["realpath*"]
+exclude = ["tests*", "examples*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "examples/dead_owner_scope/tests", "examples/false_human_provenance/tests"]
+pythonpath = ["."]
