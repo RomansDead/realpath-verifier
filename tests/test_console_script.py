@@ -10,12 +10,22 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def _console() -> str:
-    scripts = Path(sys.executable).parent
-    for name in ("realpath.exe", "realpath"):
-        candidate = scripts / name
-        if candidate.is_file():
-            return str(candidate)
-    raise AssertionError(f"installed realpath console script not found in {scripts}")
+    found = shutil.which("realpath")
+    if found:
+        return found
+    parents = [
+        Path(sys.executable).parent,
+        Path(sys.executable).parent / "Scripts",
+        Path(sys.executable).parent / "bin",
+    ]
+    for scripts in parents:
+        for name in ("realpath.exe", "realpath"):
+            candidate = scripts / name
+            if candidate.is_file():
+                return str(candidate)
+    raise AssertionError(
+        f"installed realpath console script not found near {sys.executable}"
+    )
 
 
 def test_installed_console_script_runs_external_project(tmp_path: Path) -> None:
