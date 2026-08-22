@@ -1,13 +1,17 @@
 # RealPath
 
-Verify what your Python application actually did.
+**Prove your app actually did what the code says it did.**
 
-Your tests can prove a component works without proving the runtime path actually used it.
+RealPath is a runtime verification tool for Python applications.
+
+Your tests can prove that a component works without proving that your application actually used it.
 
 RealPath exercises configured scenarios through the application entrypoint and verifies both:
 
-1. observable behavior
+1. what the application actually did
 2. which required or forbidden Python functions actually executed
+
+> **Verify the path, not just the claim.**
 
 ```text
 OwnerScope unit test         PASS
@@ -17,11 +21,6 @@ GET /bob-as-alice            200        FAIL
 OwnerScope.enforce calls     0          FAIL
 
 REALPATH                     FAIL
-```
-
-```text
-Do not trust the label.
-Verify the path that produced it.
 ```
 
 Python ASGI applications are the supported target, with FastAPI/Starlette as the primary tested use case.
