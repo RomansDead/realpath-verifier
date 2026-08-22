@@ -3,29 +3,37 @@ from __future__ import annotations
 import json
 import shutil
 import subprocess
-import sys
+import sysconfig
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def _console() -> str:
-    found = shutil.which("realpath")
-    if found:
-        return found
-    parents = [
-        Path(sys.executable).parent,
-        Path(sys.executable).parent / "Scripts",
-        Path(sys.executable).parent / "bin",
-    ]
-    for scripts in parents:
-        for name in ("realpath.exe", "realpath"):
-            candidate = scripts / name
-            if candidate.is_file():
-                return str(candidate)
+    discovered = shutil.which("realpath")
+    if discovered:
+        return discovered
+    scripts_dir = Path(sysconfig.get_path("scripts"))
+    for name in ("realpath.exe", "realpath"):
+        candidate = scripts_dir / name
+        if candidate.is_file():
+            return str(candidate)
     raise AssertionError(
-        f"installed realpath console script not found near {sys.executable}"
+        "installed realpath console script not found; "
+        f"PATH lookup failed and no script was found in {scripts_dir}"
     )
+
+
+def test_console_discovery_matches_shell_or_scripts_dir() -> None:
+    helper = Path(_console())
+    assert helper.is_file()
+    discovered = shutil.which("realpath")
+    if discovered is not None:
+        assert helper.resolve() == Path(discovered).resolve()
+        return
+    scripts_dir = Path(sysconfig.get_path("scripts"))
+    assert helper.parent.resolve() == scripts_dir.resolve()
+    assert helper.name in {"realpath", "realpath.exe"}
 
 
 def test_installed_console_script_runs_external_project(tmp_path: Path) -> None:
